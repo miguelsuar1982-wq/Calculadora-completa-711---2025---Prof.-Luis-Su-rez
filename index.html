@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NutriEscuela 711 – Federico Brandsen</title>
+  <style>
+    :root {
+      --celeste: #74B6CE;
+      --verde: #4CAF50;
+      --gris-claro: #f5f9fc;
+      --gris-oscuro: #333;
+      --blanco: #fff;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--gris-claro);
+      color: var(--gris-oscuro);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--celeste);
+      color: var(--blanco);
+      text-align: center;
+      padding: 20px 10px;
+    }
+    h1 {
+      font-size: 1.8rem;
+    }
+    .school {
+      font-style: italic;
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+    .card {
+      background: var(--blanco);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+    h2 {
+      color: var(--celeste);
+      margin-bottom: 15px;
+      font-size: 1.4rem;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: var(--celeste);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      width: 100%;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #5a9fb8;
+    }
+    .result {
+      background: #e8f7ff;
+      border-left: 4px solid var(--celeste);
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 0 8px 8px 0;
+    }
+    .food-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    .food-table th, .food-table td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    .food-table th {
+      background-color: var(--celeste);
+      color: white;
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5rem; }
+      .container { padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>NutriEscuela 711</h1>
+  <div class="school">Escuela Provincial N° 711 "Federico Brandsen"<br>Comodoro Rivadavia, Chubut</div>
+</header>
+
+<div class="container">
+
+  <!-- IMC -->
+  <div class="card">
+    <h2>Índice de Masa Corporal (IMC)</h2>
+    <label for="imc-peso">Peso (kg)</label>
+    <input type="number" id="imc-peso" placeholder="Ej: 70">
+    <label for="imc-altura">Altura (cm)</label>
+    <input type="number" id="imc-altura" placeholder="Ej: 170">
+    <button onclick="calcularIMC()">Calcular IMC</button>
+    <div id="resultado-imc"></div>
+  </div>
+
+  <!-- TMB y TDEE -->
+  <div class="card">
+    <h2>Tasa Metabólica Basal (TMB) y Gasto Energético Total (TDEE)</h2>
+    <label>Género</label>
+    <select id="tmb-genero">
+      <option value="Hombre">Hombre</option>
+      <option value="Mujer">Mujer</option>
+    </select>
+    <label for="tmb-peso">Peso (kg)</label>
+    <input type="number" id="tmb-peso" placeholder="Ej: 70">
+    <label for="tmb-altura">Altura (cm)</label>
+    <input type="number" id="tmb-altura" placeholder="Ej: 170">
+    <label for="tmb-edad">Edad (años)</label>
+    <input type="number" id="tmb-edad" placeholder="Ej: 25">
+    <label>Nivel de actividad física</label>
+    <select id="tmb-actividad">
+      <option value="1.2">Sedentario (poco o nada de ejercicio)</option>
+      <option value="1.375">Ligero (ejercicio ligero 1-3 días/semana)</option>
+      <option value="1.55" selected>Moderado (ejercicio moderado 3-5 días/semana)</option>
+      <option value="1.725">Activo (ejercicio intenso 6-7 días/semana)</option>
+      <option value="1.9">Muy activo (entrenamiento muy intenso o trabajo físico)</option>
+    </select>
+    <button onclick="calcularTMB()">Calcular TMB y TDEE</button>
+    <div id="resultado-tmb"></div>
+  </div>
+
+  <!-- Grasa Corporal -->
+  <div class="card">
+    <h2>Porcentaje de Grasa Corporal</h2>
+    <label>Género</label>
+    <select id="grasa-genero" onchange="toggleCadera()">
+      <option value="Hombre">Hombre</option>
+      <option value="Mujer">Mujer</option>
+    </select>
+    <label for="grasa-altura">Altura (cm)</label>
+    <input type="number" id="grasa-altura" placeholder="Ej: 170">
+    <label for="grasa-cintura">Cintura (cm)</label>
+    <input type="number" id="grasa-cintura" placeholder="Ej: 80">
+    <label for="grasa-cuello">Cuello (cm)</label>
+    <input type="number" id="grasa-cuello" placeholder="Ej: 38">
+    <div id="campo-cadera"></div>
+    <button onclick="calcularGrasa()">Calcular % Grasa</button>
+    <div id="resultado-grasa"></div>
+  </div>
+
+  <!-- Peso Saludable -->
+  <div class="card">
+    <h2>Peso Saludable (Rango Ideal)</h2>
+    <label for="peso-altura">Altura (cm)</label>
+    <input type="number" id="peso-altura" placeholder="Ej: 170">
+    <button onclick="calcularPesoSaludable()">Calcular Rango</button>
+    <div id="resultado-peso"></div>
+  </div>
+
+  <!-- Macronutrientes -->
+  <div class="card">
+    <h2>Macronutrientes Diarios</h2>
+    <label>Objetivo</label>
+    <select id="macro-objetivo">
+      <option value="mantener">Mantener peso</option>
+      <option value="perder">Perder peso</option>
+      <option value="ganar">Ganar masa muscular</option>
+    </select>
+    <label for="macro-tdee">Calorías diarias (TDEE)</label>
+    <input type="number" id="macro-tdee" placeholder="Ej: 2200" value="2200">
+    <label for="macro-peso">Peso actual (kg)</label>
+    <input type="number" id="macro-peso" placeholder="Ej: 70" value="70">
+    <button onclick="calcularMacros()">Calcular Macronutrientes</button>
+    <div id="resultado-macros"></div>
+  </div>
+
+  <!-- Tabla de Alimentos -->
+  <div class="card">
+    <h2>Tabla de Alimentos Recomendados</h2>
+    <p>Menú equilibrado para una dieta de ~2000 kcal. Ajusta porciones según tus calorías.</p>
+    <table class="food-table">
+      <thead>
+        <tr>
+          <th>Comida</th>
+          <th>Alimentos Recomendados</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Desayuno</strong></td>
+          <td>Mate o café sin azúcar, 2 tostadas integrales con queso fresco, 1 fruta (manzana/banana)</td>
+        </tr>
+        <tr>
+          <td><strong>Almuerzo</strong></td>
+          <td>150g de pollo/pescado/huevo, 1 taza de arroz integral o puré, ensalada verde con aceite de oliva</td>
+        </tr>
+        <tr>
+          <td><strong>Merienda</strong></td>
+          <td>Yogur natural sin azúcar + puñado de frutos secos o 1 fruta</td>
+        </tr>
+        <tr>
+          <td><strong>Cena</strong></td>
+          <td>Sopa de verduras, 1 huevo duro o lata de atún, pan integral</td>
+        </tr>
+        <tr>
+          <td><strong>Colaciones</strong></td>
+          <td>Barra de cereal sin azúcar, fruta fresca, zanahorias con hummus, nueces (30g)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+      <strong>Consejos:</strong> Bebe 2L de agua diarios. Prioriza alimentos naturales. Evita ultraprocesados.
+    </p>
+  </div>
+
+</div>
+
+<script>
+  // === IMC ===
+  function calcularIMC() {
+    const peso = parseFloat(document.getElementById("imc-peso").value);
+    const altura = parseFloat(document.getElementById("imc-altura").value);
+    if (!peso || !altura) return alert("Completa peso y altura");
+    const imc = peso / Math.pow(altura / 100, 2);
+    let cat = "";
+    if (imc < 18.5) cat = "Bajo peso";
+    else if (imc < 25) cat = "Peso normal";
+    else if (imc < 30) cat = "Sobrepeso";
+    else cat = "Obesidad";
+    document.getElementById("resultado-imc").innerHTML = 
+      `<div class="result"><strong>IMC:</strong> ${imc.toFixed(1)}<br><strong>Categoría:</strong> ${cat}</div>`;
+  }
+
+  // === TMB y TDEE ===
+  function calcularTMB() {
+    const genero = document.getElementById("tmb-genero").value;
+    const peso = parseFloat(document.getElementById("tmb-peso").value);
+    const altura = parseFloat(document.getElementById("tmb-altura").value);
+    const edad = parseInt(document.getElementById("tmb-edad").value);
+    const actividad = parseFloat(document.getElementById("tmb-actividad").value);
+    if (!peso || !altura || !edad) return alert("Completa todos los campos");
+    
+    let tmb;
+    if (genero === "Hombre") {
+      tmb = 10 * peso + 6.25 * altura - 5 * edad + 5;
+    } else {
+      tmb = 10 * peso + 6.25 * altura - 5 * edad - 161;
+    }
+    const tdee = tmb * actividad;
+    
+    document.getElementById("resultado-tmb").innerHTML = 
+      `<div class="result"><strong>TMB:</strong> ${Math.round(tmb)} kcal/día<br><strong>TDEE:</strong> ${Math.round(tdee)} kcal/día</div>`;
+    
+    // Actualizar campo de TDEE en macronutrientes
+    document.getElementById("macro-tdee").value = Math.round(tdee);
+  }
+
+  // === Grasa Corporal ===
+  function toggleCadera() {
+    const genero = document.getElementById("grasa-genero").value;
+    const cont = document.getElementById("campo-cadera");
+    if (genero === "Mujer") {
+      cont.innerHTML = `<label for="grasa-cadera">Cadera (cm)</label><input type="number" id="grasa-cadera" placeholder="Ej: 95">`;
+    } else {
+      cont.innerHTML = "";
+    }
+  }
+
+  function calcularGrasa() {
+    const genero = document.getElementById("grasa-genero").value;
+    const altura = parseFloat(document.getElementById("grasa-altura").value);
+    const cintura = parseFloat(document.getElementById("grasa-cintura").value);
+    const cuello = parseFloat(document.getElementById("grasa-cuello").value);
+    if (!altura || !cintura || !cuello) return alert("Completa altura, cintura y cuello");
+    
+    let cadera = null;
+    if (genero === "Mujer") {
+      cadera = parseFloat(document.getElementById("grasa-cadera")?.value);
+      if (!cadera) return alert("Completa la medida de cadera");
+    }
+    
+    let grasa;
+    if (genero === "Hombre") {
+      grasa = 86.010 * Math.log10(cintura - cuello) - 70.041 * Math.log10(altura) + 36.76;
+    } else {
+      grasa = 163.205 * Math.log10(cintura + cadera - cuello) - 97.684 * Math.log10(altura) - 78.387;
+    }
+    
+    document.getElementById("resultado-grasa").innerHTML = 
+      `<div class="result"><strong>% Grasa Corporal:</strong> ${grasa.toFixed(1)}%</div>`;
+  }
+
+  // === Peso Saludable ===
+  function calcularPesoSaludable() {
+    const altura = parseFloat(document.getElementById("peso-altura").value);
+    if (!altura) return alert("Ingresa tu altura");
+    const min = 18.5 * Math.pow(altura / 100, 2);
+    const max = 24.9 * Math.pow(altura / 100, 2);
+    document.getElementById("resultado-peso").innerHTML = 
+      `<div class="result"><strong>Rango de peso saludable:</strong><br>${min.toFixed(1)} kg – ${max.toFixed(1)} kg</div>`;
+  }
+
+  // === Macronutrientes ===
+  function calcularMacros() {
+    const objetivo = document.getElementById("macro-objetivo").value;
+    const tdee = parseFloat(document.getElementById("macro-tdee").value);
+    const peso = parseFloat(document.getElementById("macro-peso").value);
+    if (!tdee || !peso) return alert("Completa calorías y peso");
+    
+    let calorias = tdee;
+    if (objetivo === "perder") calorias -= 500;
+    else if (objetivo === "ganar") calorias += 400;
+    calorias = Math.max(1200, calorias);
+    
+    const proteinasGr = objetivo === "ganar" ? peso * 2.2 :
+                       objetivo === "perder" ? peso * 1.8 : peso * 1.6;
+    
+    const calProteinas = proteinasGr * 4;
+    const restante = calorias - calProteinas;
+    const carbohidratosGr = (restante * 0.5) / 4;
+    const grasasGr = (restante * 0.5) / 9;
+    
+    document.getElementById("resultado-macros").innerHTML = 
+      `<div class="result">
+        <strong>Calorías:</strong> ${Math.round(calorias)} kcal<br>
+        <strong>Proteínas:</strong> ${Math.round(proteinasGr)} g (${(proteinasGr*4/calorias*100).toFixed(0)}%)<br>
+        <strong>Carbohidratos:</strong> ${Math.round(carbohidratosGr)} g (${(carbohidratosGr*4/calorias*100).toFixed(0)}%)<br>
+        <strong>Grasas:</strong> ${Math.round(grasasGr)} g (${(grasasGr*9/calorias*100).toFixed(0)}%)
+      </div>`;
+  }
+
+  // Inicializar cadera si es mujer
+  toggleCadera();
+</script>
+
+</body>
+</html>
